@@ -5,7 +5,7 @@ All notable changes to this component are documented here. The format follows
 
 ## [Unreleased]
 
-## [0.1.0]
+## [0.1.0] - 2026-12-13
 
 - Renamed from `esphome_bt_proxy` to `xzg_btproxy_esphome` (repo, component, header `xzg_btproxy_esphome.h`,
   API prefix `xzg_btproxy_`/`XZG_BTPROXY_`, Kconfig `CONFIG_XZG_BTPROXY_*`). ESPHome wire protocol unchanged.
