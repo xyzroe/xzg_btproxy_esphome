@@ -1,10 +1,10 @@
 # ESPHome Bluetooth proxy for ESP-IDF
 
 <div align="center">
-<a href="https://github.com/xyzroe/esphome_bt_proxy/releases"><img src="https://img.shields.io/github/release/xyzroe/esphome_bt_proxy.svg" alt="GitHub version"></img></a>
-<a href="https://github.com/xyzroe/esphome_bt_proxy/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/xyzroe/esphome_bt_proxy/build.yml" alt="Build"></img></a>
-<a href="https://github.com/xyzroe/esphome_bt_proxy/issues"><img src="https://img.shields.io/github/issues/xyzroe/esphome_bt_proxy" alt="GitHub Issues"></img></a>
-<a href="LICENSE"><img src="https://img.shields.io/github/license/xyzroe/esphome_bt_proxy.svg" alt="License"></img></a>
+<a href="https://github.com/xyzroe/xzg_btproxy_esphome/releases"><img src="https://img.shields.io/github/release/xyzroe/xzg_btproxy_esphome.svg" alt="GitHub version"></img></a>
+<a href="https://github.com/xyzroe/xzg_btproxy_esphome/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/xyzroe/xzg_btproxy_esphome/build.yml" alt="Build"></img></a>
+<a href="https://github.com/xyzroe/xzg_btproxy_esphome/issues"><img src="https://img.shields.io/github/issues/xyzroe/xzg_btproxy_esphome" alt="GitHub Issues"></img></a>
+<a href="LICENSE"><img src="https://img.shields.io/github/license/xyzroe/xzg_btproxy_esphome.svg" alt="License"></img></a>
 </div>
 
 ## 📖 About
@@ -30,8 +30,8 @@ The component has **no UI, no storage and no network-stack policy**: your applic
 ```sh
 # idf_component.yml of your main component:
 #   dependencies:
-#     xyzroe/esphome_bt_proxy:
-#       git: https://github.com/xyzroe/esphome_bt_proxy.git
+#     xyzroe/xzg_btproxy_esphome:
+#       git: https://github.com/xyzroe/xzg_btproxy_esphome.git
 #       version: v0.1.0
 ```
 
@@ -46,36 +46,36 @@ CONFIG_BT_NIMBLE_MAX_CONNECTIONS=3
 ```
 
 ```c
-#include "esphome_bt_proxy.h"
+#include "xzg_btproxy_esphome.h"
 
 // after the network stack is up (Wi-Fi/Ethernet netif initialised)
-esphome_bt_proxy_config_t cfg = ESPHOME_BT_PROXY_CONFIG_DEFAULT();
+xzg_btproxy_config_t cfg = XZG_BTPROXY_CONFIG_DEFAULT();
 cfg.node_name = "living-room-proxy";
 cfg.rssi_min = -95;
-ESP_ERROR_CHECK(esphome_bt_proxy_start(&cfg));
+ESP_ERROR_CHECK(xzg_btproxy_start(&cfg));
 
 // after mdns_init(): lets Home Assistant discover the proxy
-esphome_bt_proxy_mdns_register();
+xzg_btproxy_mdns_register();
 ```
 
 A complete Wi-Fi application is in [`examples/basic`](examples/basic).
 
-If the feature is switched off in your application, call `esphome_bt_proxy_release_memory()` early in
+If the feature is switched off in your application, call `xzg_btproxy_release_memory()` early in
 `app_main()`: it gives about 100 KB of Bluetooth controller DRAM back to the heap (until the next reboot).
 
-Status for your own UI: `esphome_bt_proxy_get_status()`, `esphome_bt_proxy_get_devices()`.
-Connection filter (IP allow lists, ...): `cfg.accept_cb`. All options are documented in [`include/esphome_bt_proxy.h`](include/esphome_bt_proxy.h).
+Status for your own UI: `xzg_btproxy_get_status()`, `xzg_btproxy_get_devices()`.
+Connection filter (IP allow lists, ...): `cfg.accept_cb`. All options are documented in [`include/xzg_btproxy_esphome.h`](include/xzg_btproxy_esphome.h).
 
 ## ⚙️ Kconfig
 
 | Option | Default | Description |
 |---|---|---|
-| `ESPHOME_BT_PROXY` | y | Build the component (needs `BT_NIMBLE_ENABLED`; selects mbedTLS ChaCha20-Poly1305) |
-| `ESPHOME_BT_PROXY_MAX_CLIENTS` | 2 | Maximum simultaneous API clients (1-4, about 4.5 KB RAM each) |
-| `ESPHOME_BT_PROXY_TX_QUEUE` | 3072 | Per-client transmit queue size in bytes (1024-16384) |
-| `ESPHOME_BT_PROXY_TASK_STACK` | 7168 | API task stack in bytes (4096-16384); Noise adds about 2 KB automatically |
-| `ESPHOME_BT_PROXY_TASK_PRIORITY` | 4 | API task priority (1-20) |
-| `ESPHOME_BT_PROXY_MDNS` | y | mDNS advertisement support (needs `espressif/mdns`) |
+| `XZG_BTPROXY` | y | Build the component (needs `BT_NIMBLE_ENABLED`; selects mbedTLS ChaCha20-Poly1305) |
+| `XZG_BTPROXY_MAX_CLIENTS` | 2 | Maximum simultaneous API clients (1-4, about 4.5 KB RAM each) |
+| `XZG_BTPROXY_TX_QUEUE` | 3072 | Per-client transmit queue size in bytes (1024-16384) |
+| `XZG_BTPROXY_TASK_STACK` | 7168 | API task stack in bytes (4096-16384); Noise adds about 2 KB automatically |
+| `XZG_BTPROXY_TASK_PRIORITY` | 4 | API task priority (1-20) |
+| `XZG_BTPROXY_MDNS` | y | mDNS advertisement support (needs `espressif/mdns`) |
 
 ## 🧩 Compatibility
 
@@ -84,7 +84,7 @@ Connection filter (IP allow lists, ...): `cfg.accept_cb`. All options are docume
 - NimBLE enabled (`CONFIG_BT_NIMBLE_ENABLED=y`)
 - Dependency `espressif/mdns` (pulled automatically)
 - RAM: about 40 KB heap for the API server + Bluetooth stack; the rest is shared with your application
-- Implements ESPHome native API `ESPHOME_BT_PROXY_API_VERSION` (see header); it has to be raised when Home Assistant raises its minimum
+- Implements ESPHome native API `XZG_BTPROXY_API_VERSION` (see header); it has to be raised when Home Assistant raises its minimum
 
 ## 🧪 Tests
 

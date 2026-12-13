@@ -7,6 +7,9 @@ All notable changes to this component are documented here. The format follows
 
 ## [0.1.0]
 
+- Renamed from `esphome_bt_proxy` to `xzg_btproxy_esphome` (repo, component, header `xzg_btproxy_esphome.h`,
+  API prefix `xzg_btproxy_`/`XZG_BTPROXY_`, Kconfig `CONFIG_XZG_BTPROXY_*`). ESPHome wire protocol unchanged.
+- Distributed as a git dependency only (not published to the ESP Component Registry).
 - Initial release: ESPHome native API server (plaintext and Noise), advertisement forwarding with filtering,
   active GATT connections (services/read/write/notify/pair/unpair/clear cache), diagnostic entities,
   optional mDNS registration.
