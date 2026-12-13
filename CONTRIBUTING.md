@@ -9,5 +9,5 @@ Thanks for helping! Bug reports and pull requests are welcome.
 - Describe user-visible changes in `CHANGELOG.md` under `[Unreleased]`.
 - Use [Conventional Commit](https://www.conventionalcommits.org/) style messages (`feat:`, `fix:`, `docs:` ...).
 
-Releases: bump `version` in `idf_component.yml`, update the changelog and push a tag `vX.Y.Z`; the
-`upload-component` workflow publishes it to the ESP Component Registry.
+Releases: bump `version` in `idf_component.yml`, update the changelog and push an annotated tag `vX.Y.Z`;
+consumers pin it with `git:` + `version:` in their `idf_component.yml` (no registry publication).

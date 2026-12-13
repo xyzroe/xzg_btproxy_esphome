@@ -3,7 +3,6 @@
 <div align="center">
 <a href="https://github.com/xyzroe/esphome_bt_proxy/releases"><img src="https://img.shields.io/github/release/xyzroe/esphome_bt_proxy.svg" alt="GitHub version"></img></a>
 <a href="https://github.com/xyzroe/esphome_bt_proxy/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/xyzroe/esphome_bt_proxy/build.yml" alt="Build"></img></a>
-<a href="https://components.espressif.com/components/xyzroe/esphome_bt_proxy"><img src="https://components.espressif.com/components/xyzroe/esphome_bt_proxy/badge.svg" alt="Component Registry"></img></a>
 <a href="https://github.com/xyzroe/esphome_bt_proxy/issues"><img src="https://img.shields.io/github/issues/xyzroe/esphome_bt_proxy" alt="GitHub Issues"></img></a>
 <a href="LICENSE"><img src="https://img.shields.io/github/license/xyzroe/esphome_bt_proxy.svg" alt="License"></img></a>
 </div>
@@ -29,7 +28,11 @@ The component has **no UI, no storage and no network-stack policy**: your applic
 ## 🚀 Quick start
 
 ```sh
-idf.py add-dependency "xyzroe/esphome_bt_proxy"
+# idf_component.yml of your main component:
+#   dependencies:
+#     xyzroe/esphome_bt_proxy:
+#       git: https://github.com/xyzroe/esphome_bt_proxy.git
+#       version: v0.1.0
 ```
 
 Enable NimBLE in `sdkconfig.defaults` (see [`examples/basic/sdkconfig.defaults`](examples/basic/sdkconfig.defaults)):
