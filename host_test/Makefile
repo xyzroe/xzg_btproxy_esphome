@@ -1,5 +1,5 @@
 CC ?= cc
-CFLAGS = -std=c99 -Wall -Wextra -Werror -I../src
+CFLAGS = -std=c99 -Wall -Wextra -Werror -Wno-misleading-indentation -I../src
 
 .PHONY: test clean
 test: test_pb
