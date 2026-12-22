@@ -41,7 +41,7 @@ static entities_t s_ent;
 
 static dev_slot_t s_dev[DEV_MAX];
 static portMUX_TYPE s_mux = portMUX_INITIALIZER_UNLOCKED;
-static bf_adv_t s_ring[RING_N];
+static bf_adv_t *s_ring; /* RING_N entries, allocated by the first start */
 static volatile uint8_t s_rh, s_rt; /* head = write, tail = read (guarded by s_mux) */
 static float s_rate;
 static uint32_t s_rate_prev, s_rate_ms;
@@ -292,7 +292,9 @@ esp_err_t xzg_btproxy_start(const xzg_btproxy_config_t *cfg)
     sc.on_adv = on_adv;
     s_scan_cfg = sc;
 
-    s_srv = heap_caps_calloc(1, sizeof(api_server_t), MALLOC_CAP_8BIT);
+    if (!s_ring) s_ring = heap_caps_calloc(RING_N, sizeof *s_ring, MALLOC_CAP_8BIT);
+    const gatt_backend_t *gatt = gatt_nimble_get(cfg->max_connections ? cfg->max_connections : 2);
+    s_srv = s_ring && gatt ? heap_caps_calloc(1, sizeof(api_server_t), MALLOC_CAP_8BIT) : NULL;
     if (!s_srv) {
         ESP_LOGE(TAG, "api oom %u B", (unsigned)sizeof(api_server_t));
         return ESP_ERR_NO_MEM;
@@ -324,7 +326,7 @@ esp_err_t xzg_btproxy_start(const xzg_btproxy_config_t *cfg)
     c->model = s_str.model;
     c->manufacturer = s_str.manufacturer;
     c->bluetooth_proxy_feature_flags = XZG_BTPROXY_DEFAULT_FEATURES;
-    c->gatt = gatt_nimble_get(cfg->max_connections ? cfg->max_connections : 2);
+    c->gatt = gatt;
     c->plat.now_ms = cb_now;
     c->plat.log = cb_log;
     if (s_cfg.accept_cb) c->plat.accept = cb_accept;

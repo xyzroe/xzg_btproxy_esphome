@@ -5,6 +5,9 @@ All notable changes to this component are documented here. The format follows
 
 ## [Unreleased]
 
+- About 6 KB less static RAM: the advertisement filter and ring and the GATT tables are allocated by the first start,
+  so firmware that keeps the proxy off does not pay for them. On boards with PSRAM the larger ones may go there.
+
 ## [0.1.0] - 2026-12-13
 
 - Renamed from `esphome_bt_proxy` to `xzg_btproxy_esphome` (repo, component, header `xzg_btproxy_esphome.h`,
