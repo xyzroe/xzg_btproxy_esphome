@@ -1,5 +1,6 @@
 #include "soc/soc_caps.h"
 #include "ble_scan.h"
+#include <stdlib.h>
 #include <string.h>
 #include "esp_log.h"
 #include "esp_timer.h"
@@ -17,7 +18,7 @@ void ble_store_config_init(void);
 
 static const char *TAG = "ble_scan";
 
-static bf_ctx_t s_bf;
+static bf_ctx_t *s_bf; /* allocated by the first start, then kept: no static RAM while BLE is off */
 static ble_scan_cfg_t s_cfg;
 static ble_scan_stats_t s_st;
 static volatile bool s_running, s_synced;
@@ -29,9 +30,9 @@ static uint32_t now_ms(void) { return (uint32_t)(esp_timer_get_time() / 1000); }
 static void flush(void)
 {
     const bf_adv_t *b; uint8_t n;
-    bf_batch_take(&s_bf, &b, &n);
+    bf_batch_take(s_bf, &b, &n);
     if (n && s_cfg.on_adv) { s_st.batches++; s_cfg.on_adv(b, n, s_cfg.user); }
-    bf_batch_clear(&s_bf);
+    bf_batch_clear(s_bf);
 }
 
 static void on_disc(const struct ble_gap_disc_desc *d)
@@ -45,8 +46,8 @@ static void on_disc(const struct ble_gap_disc_desc *d)
     a.len = d->length_data > BF_ADV_MAX ? BF_ADV_MAX : d->length_data;
     if (a.len) memcpy(a.data, d->data, a.len);
     uint32_t t = now_ms();
-    if (bf_accept(&s_bf, &a, t) && bf_batch_add(&s_bf, &a)) flush();
-    else if (bf_batch_due(&s_bf, t)) flush();
+    if (bf_accept(s_bf, &a, t) && bf_batch_add(s_bf, &a)) flush();
+    else if (bf_batch_due(s_bf, t)) flush();
 }
 
 static int gap_cb(struct ble_gap_event *ev, void *arg)
@@ -89,8 +90,9 @@ esp_err_t ble_scan_start(const ble_scan_cfg_t *cfg)
     if (s_running) return ESP_ERR_INVALID_STATE;
     if (!cfg) return ESP_ERR_INVALID_ARG;
     s_cfg = *cfg;
+    if (!s_bf && !(s_bf = malloc(sizeof *s_bf))) return ESP_ERR_NO_MEM;
     memset(&s_st, 0, sizeof s_st);
-    bf_init(&s_bf, &s_cfg.filter);
+    bf_init(s_bf, &s_cfg.filter);
     s_synced = false;
     if (!s_sync_sem) s_sync_sem = xSemaphoreCreateBinary();
 
@@ -146,7 +148,7 @@ bool ble_scan_is_running(void) { return s_running; }
 void ble_scan_get_stats(ble_scan_stats_t *out)
 {
     *out = s_st;
-    out->filter = s_bf.cnt;
+    if (s_bf) out->filter = s_bf->cnt;
 }
 
 /* Host task only: pause/resume the scan around a connect attempt (NimBLE refuses to connect while scanning). */

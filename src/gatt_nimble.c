@@ -51,11 +51,12 @@ typedef struct { uint8_t kind; uint64_t addr; uint16_t handle; int v; uint16_t m
 enum { E_CONN, E_DISC, E_SVC, E_SVC_DONE, E_READ, E_WRITE, E_NSET, E_NDATA, E_ERR, E_PAIR, E_UNPAIR, E_CLEAR };
 
 static gatt_events_t s_ev;
-static link_t s_l[GATT_MAX_CONN];
+static link_t *s_l;           /* GATT_MAX_CONN entries */
 static unsigned s_limit = 2;
 static volatile unsigned s_used;
 static unsigned s_connecting;
-static oev_t s_out[OUTQ_N]; static uint8_t s_oh, s_on;
+static oev_t *s_out;          /* OUTQ_N entries */
+static uint8_t s_oh, s_on;
 static portMUX_TYPE s_mux = portMUX_INITIALIZER_UNLOCKED;
 static uint8_t s_own_type;
 
@@ -592,6 +593,9 @@ const gatt_backend_t *gatt_nimble_get(unsigned max_conn)
     if (max_conn < 1) max_conn = 1;
     if (max_conn > 3) max_conn = 3;
     if (max_conn > GATT_MAX_CONN) max_conn = GATT_MAX_CONN;
+    if (!s_l) s_l = calloc(GATT_MAX_CONN, sizeof *s_l);
+    if (!s_out) s_out = calloc(OUTQ_N, sizeof *s_out);
+    if (!s_l || !s_out) return NULL;
     s_limit = max_conn;
     for (int i = 0; i < GATT_MAX_CONN; i++) s_l[i].conn = BLE_HS_CONN_HANDLE_NONE;
     return &s_be;
