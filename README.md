@@ -48,7 +48,7 @@ Use the component as a git dependency in the `idf_component.yml` of your main co
 dependencies:
   xyzroe/xzg_btproxy_esphome:
     git: https://github.com/xyzroe/xzg_btproxy_esphome.git
-    version: v0.1.0   # tag, branch or commit
+    version: v0.1.1   # tag, branch or commit
 ```
 
 Enable NimBLE in `sdkconfig.defaults` (see [`examples/basic/sdkconfig.defaults`](examples/basic/sdkconfig.defaults)):

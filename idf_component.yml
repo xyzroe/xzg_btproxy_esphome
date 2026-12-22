@@ -1,4 +1,4 @@
-version: "0.1.0"
+version: "0.1.1"
 description: "ESPHome Bluetooth proxy for ESP32 (NimBLE): advertisement forwarding and active GATT connections for Home Assistant over the ESPHome native API, with optional Noise encryption"
 url: "https://github.com/xyzroe/xzg_btproxy_esphome"
 repository: "https://github.com/xyzroe/xzg_btproxy_esphome.git"
